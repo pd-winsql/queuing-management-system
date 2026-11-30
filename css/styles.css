@@ -1,0 +1,36 @@
+/* Custom subtle animations and scrollbars */
+@keyframes pulse-ring {
+  0% { transform: scale(0.95); opacity: 0.8; }
+  50% { transform: scale(1.03); opacity: 1; }
+  100% { transform: scale(0.95); opacity: 0.8; }
+}
+@keyframes flash-highlight {
+  0%, 100% { background-color: #005A32; border-color: #F4B400; }
+  50% { background-color: #F4B400; color: #003D22; border-color: #FFFFFF; }
+}
+@keyframes scan-line {
+  0% { top: 10%; }
+  50% { top: 85%; }
+  100% { top: 10%; }
+}
+.animate-scan {
+  animation: scan-line 2.4s ease-in-out infinite;
+}
+.animate-flash-call {
+  animation: flash-highlight 0.7s ease-in-out 3;
+}
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
