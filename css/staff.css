@@ -1,0 +1,209 @@
+.staff-login-panel {
+  --staff-green: #003d22;
+  --staff-gold: #f4b400;
+  max-width: 52rem;
+  margin: clamp(1rem, 6vh, 4rem) auto;
+  overflow: hidden;
+  border: 1px solid #dbe4de;
+  border-radius: 1.25rem;
+  background: #fff;
+  color: #152b21;
+}
+
+.staff-login-panel:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+
+.staff-login-brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  background: linear-gradient(155deg, #005a32, var(--staff-green) 75%);
+  color: #fff;
+}
+
+.staff-login-emblem {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: 0.75rem;
+  background: var(--staff-gold);
+  color: var(--staff-green);
+  font-size: 1.25rem;
+}
+
+.staff-login-university {
+  margin: 0;
+  font-size: clamp(1.15rem, 3vw, 1.85rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.staff-login-office {
+  margin: 0.6rem 0 0;
+  color: #e0efe6;
+  font-size: 0.875rem;
+}
+
+.staff-login-form {
+  padding: clamp(1.25rem, 5vw, 3rem);
+}
+
+.staff-login-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--staff-green);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.staff-login-heading {
+  margin: 0.75rem 0 1.5rem;
+}
+
+.staff-login-heading h2 {
+  margin: 0;
+  font-size: clamp(1.65rem, 5vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.staff-login-heading p {
+  margin: 0.5rem 0 0;
+  color: #45574d;
+}
+
+.staff-login-form label {
+  display: block;
+  margin: 1rem 0 0.4rem;
+  font-weight: 700;
+}
+
+.staff-login-form input,
+.staff-login-form select {
+  width: 100%;
+  min-height: 3rem;
+  border: 1px solid #81958a;
+  border-radius: 0.6rem;
+  padding: 0.6rem 0.75rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.staff-password-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+
+.staff-password-field button {
+  border: 1px solid #81958a;
+  border-radius: 0.6rem;
+  padding: 0.5rem 0.7rem;
+  background: #edf5ee;
+  color: var(--staff-green);
+  font-weight: 700;
+}
+
+.staff-login-form :focus-visible {
+  outline: 3px solid #087142;
+  outline-offset: 3px;
+}
+
+.staff-login-form [aria-invalid="true"] {
+  border-color: #a52828;
+}
+
+.staff-login-submit {
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 1.25rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: var(--staff-green);
+  color: #fff;
+  font-weight: 800;
+}
+
+.staff-login-form button:not(:disabled) {
+  cursor: pointer;
+}
+
+.staff-password-field button:hover {
+  background: #dbece0;
+}
+
+.staff-login-submit:hover:not(:disabled) {
+  background: #006135;
+}
+
+.staff-login-submit:disabled {
+  opacity: 0.7;
+}
+
+.staff-login-error {
+  margin: 0.75rem 0 0;
+  color: #a52828;
+  font-size: 0.925rem;
+}
+
+@media (max-width: 640px) {
+  .staff-login-panel:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .staff-login-brand {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.85rem;
+  }
+
+  .staff-login-emblem {
+    flex-shrink: 0;
+  }
+}
+
+.cashier-accounts {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid #dbe4de;
+  border-radius: 1rem;
+  background: #fff;
+  color: #152b21;
+}
+.cashier-accounts-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.cashier-accounts h2 { font-size: 1.25rem; font-weight: 800; }
+.cashier-accounts p { color: #45574d; }
+#cashier-accounts-list { white-space: pre-line; margin: 1rem 0; line-height: 1.8; }
+.cashier-password-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.cashier-password-form label { display: block; font-weight: 700; margin-bottom: 0.4rem; }
+.cashier-password-form input, .cashier-password-form select {
+  width: 100%; min-height: 3rem; padding: 0.6rem;
+  border: 1px solid #81958a; border-radius: 0.6rem; background: white; font: inherit;
+}
+.cashier-password-form p { grid-column: 1 / -1; }
+.cashier-accounts button {
+  min-height: 2.75rem; padding: 0.6rem 1rem; border-radius: 0.6rem;
+  border: 1px solid #81958a; background: #edf5ee; color: #003d22; font-weight: 700;
+}
+.cashier-accounts button:not(:disabled) { cursor: pointer; }
+.cashier-accounts button:hover:not(:disabled) { background: #dbece0; }
+.cashier-accounts button:disabled { opacity: 0.6; }
+.cashier-accounts :focus-visible { outline: 3px solid #087142; outline-offset: 3px; }
+@media (max-width: 760px) {
+  .cashier-password-form { grid-template-columns: minmax(0, 1fr); }
+}

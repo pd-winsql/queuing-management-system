@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Portal | SPUP Smart Queue</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script src="/js/tailwind-config.js"></script>
+
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/staff.css" />
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-spup-gold selection:text-spup-dark">
+
+  <!-- Global Notification Toast Container (Replaces alert()) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- University Header -->
+  <header class="bg-spup-dark text-white shadow-lg border-b-4 border-spup-gold sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        
+        <!-- SPUP Brand Logo & Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-spup-gold text-spup-dark flex items-center justify-center font-black text-lg shadow-inner shrink-0 border-2 border-white/20">
+            <i class="fa-solid fa-shield-halved text-xl"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-widest text-spup-gold">St. Paul University Philippines</span>
+              <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold bg-spup-light/60 text-emerald-100 rounded-full border border-emerald-400/30">BUSINESS AFFAIRS & CASHIER</span>
+            </div>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight">
+              Smart Queue & Payment Transaction System
+            </h1>
+          </div>
+        </div>
+
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Viewport -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <p id="queue-connection" role="status" class="mb-3 text-sm font-semibold text-slate-600">Connecting to the queue…</p>
+
+    <section id="view-cashier" class="space-y-6">
+      <div id="staff-login-panel" class="staff-login-panel">
+        <aside class="staff-login-brand" aria-label="SPUP Business Affairs">
+          <span class="staff-login-emblem" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
+          <div>
+            <p class="staff-login-university">St. Paul University Philippines</p>
+            <p class="staff-login-office">Business Affairs &amp; Cashier</p>
+          </div>
+        </aside>
+
+        <form id="staff-login" class="staff-login-form" method="post" action="/api/login" onsubmit="staffAuth(event, true)" aria-labelledby="staff-login-heading">
+          <a href="/" class="staff-login-back"><span aria-hidden="true">←</span> Student Queue</a>
+          <div class="staff-login-heading">
+            <h2 id="staff-login-heading">Staff sign-in</h2>
+            <p>Choose your role and enter your staff password.</p>
+          </div>
+
+          <label for="staff-role">Staff role</label>
+          <select id="staff-role" name="role" autocomplete="username" required>
+            <option value="" disabled selected>Select a role</option>
+            <optgroup label="Cashier">
+              <option value="window-1">Window 1 · BEU</option>
+              <option value="window-2">Window 2 · SASTE</option>
+              <option value="window-3">Window 3 · SNAHS</option>
+              <option value="window-4">Window 4 · SBAHM</option>
+              <option value="window-5">Window 5 · SITE</option>
+            </optgroup>
+            <optgroup label="Administration">
+              <option value="admin">Administrator</option>
+            </optgroup>
+          </select>
+
+          <label for="staff-password">Password</label>
+          <div class="staff-password-field">
+            <input id="staff-password" name="password" type="password" autocomplete="current-password" aria-describedby="staff-login-error" required>
+            <button id="staff-password-toggle" type="button" aria-controls="staff-password" onclick="toggleStaffPassword()">Show password</button>
+          </div>
+          <p id="staff-login-error" class="staff-login-error" role="alert" hidden></p>
+          <button id="staff-login-submit" class="staff-login-submit" type="submit">Sign in</button>
+        </form>
+      </div>
+      <div id="staff-content" class="space-y-6" hidden>
+        <div class="flex flex-wrap gap-2">
+          <a href="/tv" target="_blank" rel="noopener" class="bg-white border rounded px-4 py-2">Open Waiting Area TV</a>
+          <button type="button" onclick="staffAuth(null, false)" class="bg-white border rounded px-4 py-2">Sign out</button>
+        </div>
+
+      <!-- Admin Control Header & Peak Hour Toggle -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-spup-green text-white text-xs font-bold">STAFF CONSOLE</span>
+            <span id="peak-mode-badge" class="px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-xs font-bold">
+              Peak Hours: ALL 5 WINDOWS ACTIVE
+            </span>
+          </div>
+          <h2 class="text-xl font-extrabold text-slate-900 mt-1">Cashier Window Operations & Queue Control</h2>
+          <p class="text-xs text-slate-500">Manage student payment transactions, call next numbers, or skip absent students in real time.</p>
+        </div>
+
+        <!-- Admin Quick Controls -->
+        <div id="admin-controls" class="flex flex-wrap items-center gap-2.5">
+          <button onclick="togglePeakHourMode()" id="btn-peak-toggle"
+            class="px-4 py-2.5 rounded-xl bg-spup-gold hover:bg-spup-goldDark text-spup-dark font-extrabold text-xs shadow-sm transition-all flex items-center gap-2">
+            <i class="fa-solid fa-bolt"></i>
+            <span id="peak-toggle-text">Mode: Peak Hours (5 Cashiers)</span>
+          </button>
+
+          <button onclick="simulateWalkInRush()"
+            class="px-4 py-2.5 rounded-xl bg-spup-mint hover:bg-emerald-200 text-spup-green font-bold text-xs border border-spup-green/20 transition-all flex items-center gap-2">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>+ Simulate 5 Students</span>
+          </button>
+        </div>
+      </div>
+
+      <section id="cashier-accounts" class="cashier-accounts" aria-labelledby="cashier-accounts-heading" hidden>
+        <div class="cashier-accounts-heading">
+          <div>
+            <h2 id="cashier-accounts-heading">Cashier accounts</h2>
+            <p>Set or change the password for a cashier window.</p>
+          </div>
+          <button type="button" onclick="loadCashierAccounts()">Refresh accounts</button>
+        </div>
+        <p id="cashier-accounts-list" role="status">Loading cashier accounts…</p>
+        <form id="cashier-password-form" class="cashier-password-form" onsubmit="saveCashierPassword(event)">
+          <div>
+            <label for="managed-cashier">Cashier window</label>
+            <select id="managed-cashier" name="role" required>
+              <option value="" selected disabled>Select a window</option>
+              <option value="window-1">Window 1 · BEU</option>
+              <option value="window-2">Window 2 · SASTE</option>
+              <option value="window-3">Window 3 · SNAHS</option>
+              <option value="window-4">Window 4 · SBAHM</option>
+              <option value="window-5">Window 5 · SITE</option>
+            </select>
+          </div>
+          <div>
+            <label for="cashier-new-password">New password</label>
+            <input id="cashier-new-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="256" required aria-describedby="cashier-password-help">
+          </div>
+          <div>
+            <label for="cashier-confirm-password">Confirm password</label>
+            <input id="cashier-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="256" required>
+          </div>
+          <p id="cashier-password-help">Use at least 8 characters. Saving signs the cashier out of this server.</p>
+          <p id="cashier-password-result" role="status" aria-live="polite"></p>
+          <button id="cashier-password-submit" type="submit">Save cashier password</button>
+        </form>
+      </section>
+
+      <!-- KPI Metrics Summary Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-bold text-slate-400 uppercase">Currently Waiting</p>
+          <p id="stat-waiting" class="text-2xl font-black text-spup-green mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-bold text-slate-400 uppercase">Now Serving</p>
+          <p id="stat-serving" class="text-2xl font-black text-spup-goldDark mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-bold text-slate-400 uppercase">Completed Payments</p>
+          <p id="stat-completed" class="text-2xl font-black text-emerald-600 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-bold text-slate-400 uppercase">Skipped / No-Show</p>
+          <p id="stat-skipped" class="text-2xl font-black text-red-600 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- 5 Cashier Window Control Cards -->
+      <div id="cashier-windows-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <!-- Rendered dynamically via JS -->
+      </div>
+
+      <!-- Skipped / No-Show Recovery Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-clock-rotate-left text-amber-500"></i>
+              <span>Skipped and Cancelled Tickets</span>
+            </h3>
+            <p class="text-xs text-slate-500">If a student returns after being skipped, click <strong>Recall to Queue</strong> to re-insert them without issuing a new number.</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-400">
+                <th class="py-2.5 px-3">Queue #</th>
+                <th class="py-2.5 px-3">Student ID</th>
+                <th class="py-2.5 px-3">Department</th>
+                <th class="py-2.5 px-3">Assigned Window</th>
+                <th class="py-2.5 px-3">Status</th>
+                <th class="py-2.5 px-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="cashier-skipped-table" class="divide-y divide-slate-100 text-xs">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- University Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-auto py-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p><strong>St. Paul University Philippines</strong> — Tuguegarao City, Cagayan • Business Affairs & Cashier Queue System</p>
+      <p class="font-medium text-spup-green">Caritas • Veritas • Scientia</p>
+    </div>
+  </footer>
+
+  <script src="/js/queue.js"></script>
+  <script src="/js/staff.js"></script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Waiting Area TV | SPUP Smart Queue</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script src="/js/tailwind-config.js"></script>
+
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-spup-gold selection:text-spup-dark">
+
+  <!-- Global Notification Toast Container (Replaces alert()) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- University Header -->
+  <header class="bg-spup-dark text-white shadow-lg border-b-4 border-spup-gold sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        
+        <!-- SPUP Brand Logo & Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-spup-gold text-spup-dark flex items-center justify-center font-black text-lg shadow-inner shrink-0 border-2 border-white/20">
+            <i class="fa-solid fa-shield-halved text-xl"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-widest text-spup-gold">St. Paul University Philippines</span>
+              <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold bg-spup-light/60 text-emerald-100 rounded-full border border-emerald-400/30">BUSINESS AFFAIRS & CASHIER</span>
+            </div>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight">
+              Smart Queue & Payment Transaction System
+            </h1>
+          </div>
+        </div>
+
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Viewport -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <p id="queue-connection" role="status" class="mb-3 text-sm font-semibold text-slate-600">Connecting to the queue…</p>
+
+    <section id="view-tv" class="space-y-5">
+      
+      <!-- TV Top Status & Signage Bar -->
+      <div class="bg-spup-dark text-white rounded-2xl p-4 sm:p-5 shadow-xl border-b-4 border-spup-gold flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="bg-spup-gold text-spup-dark px-3.5 py-2 rounded-xl font-black text-sm uppercase tracking-wider shrink-0">
+            <i class="fa-solid fa-display mr-1.5"></i> Waiting Hall Monitor
+          </div>
+          <div>
+            <h2 class="text-lg sm:text-2xl font-black tracking-tight">NOW SERVING — CASHIER WINDOWS 1 TO 5</h2>
+            <p class="text-xs sm:text-sm text-emerald-200">Please prepare your Student ID and assessment slip before approaching your assigned window.</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- Audio Chime & Voice Toggle -->
+          <button onclick="toggleTvAudio()" id="btn-tv-audio"
+            class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold transition-all">
+            <i id="tv-audio-icon" class="fa-solid fa-volume-high text-spup-gold"></i>
+            <span id="tv-audio-label">Voice & Chime: ON</span>
+          </button>
+
+          <!-- Live Digital Clock -->
+          <div class="bg-black/40 px-4 py-2 rounded-xl border border-white/10 text-right">
+            <div id="tv-clock-time" class="font-mono text-lg font-extrabold text-spup-gold leading-none">09:41:00 AM</div>
+            <div id="tv-clock-date" class="text-[11px] text-emerald-200 mt-0.5">Monday, Nov 30, 2026</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Queue Start & End Physical Signage Guide Banner -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="bg-emerald-900 text-white rounded-xl px-4 py-3 flex items-center gap-3 shadow">
+          <span class="w-8 h-8 rounded-lg bg-spup-gold text-spup-dark font-black flex items-center justify-center shrink-0">1</span>
+          <div class="text-xs">
+            <p class="font-extrabold uppercase text-spup-gold">Queue Start Point (Entrance)</p>
+            <p class="text-emerald-100">Use the lobby QR code to join the queue from your phone.</p>
+          </div>
+        </div>
+        <div class="bg-emerald-900 text-white rounded-xl px-4 py-3 flex items-center gap-3 shadow">
+          <span class="w-8 h-8 rounded-lg bg-spup-gold text-spup-dark font-black flex items-center justify-center shrink-0">2</span>
+          <div class="text-xs">
+            <p class="font-extrabold uppercase text-spup-gold">Waiting Zone (Seating Area)</p>
+            <p class="text-emerald-100">Wait comfortably until your number flashes on this screen.</p>
+          </div>
+        </div>
+        <div class="bg-emerald-900 text-white rounded-xl px-4 py-3 flex items-center gap-3 shadow">
+          <span class="w-8 h-8 rounded-lg bg-spup-gold text-spup-dark font-black flex items-center justify-center shrink-0">3</span>
+          <div class="text-xs">
+            <p class="font-extrabold uppercase text-spup-gold">Queue End Point (Cashier Lanes)</p>
+            <p class="text-emerald-100">Proceed strictly to your designated Window (1–5) when called.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 WINDOWS GRID (NOW SERVING DISPLAY) -->
+      <div id="tv-windows-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <!-- Rendered dynamically via JS for Windows 1 to 5 -->
+      </div>
+
+      <!-- Bottom Section: Upcoming Queue & Skipped/Cancelled Numbers Ticker -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Up Next Waiting List Across Departments -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-spup-dark flex items-center gap-2">
+              <i class="fa-solid fa-users-line text-spup-green"></i>
+              <span>Up Next in Waiting Line</span>
+            </h3>
+            <span id="tv-total-waiting-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-spup-mint text-spup-green">
+              0 Waiting
+            </span>
+          </div>
+          <div id="tv-upcoming-list" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Skipped / No-Show Numbers Panel -->
+        <div class="bg-white rounded-2xl border border-red-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-red-700 flex items-center gap-2">
+              <i class="fa-solid fa-user-clock"></i>
+              <span>Skipped / No-Show</span>
+            </h3>
+            <span class="text-[11px] font-semibold text-slate-400">Auto-Cleared</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-3">
+            Students not present when called are skipped. Approach the Cashier Help Desk to recall.
+          </p>
+          <div id="tv-skipped-list" class="flex flex-wrap gap-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- University Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-auto py-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p><strong>St. Paul University Philippines</strong> — Tuguegarao City, Cagayan • Business Affairs & Cashier Queue System</p>
+      <p class="font-medium text-spup-green">Caritas • Veritas • Scientia</p>
+    </div>
+  </footer>
+
+  <script src="/js/queue.js"></script>
+  <script src="/js/tv.js"></script>
+</body>
+</html>

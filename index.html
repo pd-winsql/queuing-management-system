@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPUP Smart Queue & Payment System | St. Paul University Philippines</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script src="/js/tailwind-config.js"></script>
+
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-spup-gold selection:text-spup-dark">
+
+  <!-- Global Notification Toast Container (Replaces alert()) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- University Header -->
+  <header class="bg-spup-dark text-white shadow-lg border-b-4 border-spup-gold sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        
+        <!-- SPUP Brand Logo & Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-spup-gold text-spup-dark flex items-center justify-center font-black text-lg shadow-inner shrink-0 border-2 border-white/20">
+            <i class="fa-solid fa-shield-halved text-xl"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-widest text-spup-gold">St. Paul University Philippines</span>
+              <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold bg-spup-light/60 text-emerald-100 rounded-full border border-emerald-400/30">BUSINESS AFFAIRS & CASHIER</span>
+            </div>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight">
+              Smart Queue & Payment Transaction System
+            </h1>
+          </div>
+        </div>
+
+        <nav id="staff-entry" aria-label="Staff">
+          <a href="/staff" class="inline-block px-4 py-2 rounded-lg bg-spup-gold text-spup-dark font-bold text-sm hover:bg-spup-goldLight">
+            Staff Login
+          </a>
+        </nav>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Viewport -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <p id="queue-connection" role="status" class="mb-3 text-sm font-semibold text-slate-600">Connecting to the queue…</p>
+
+    <section id="view-student">
+      <!-- Context Banner -->
+      <div class="max-w-lg mx-auto mb-4 bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 text-xs text-slate-600">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+          <span><strong>Live Sync Active:</strong> Generating a ticket here updates the Waiting Area TV & Cashier Panel immediately.</span>
+        </div>
+        <button onclick="resetStudentFlow()" class="text-xs font-semibold text-spup-green hover:underline shrink-0">
+          Restart Flow
+        </button>
+      </div>
+
+      <!-- Mobile Phone Container Frame -->
+      <div class="max-w-md mx-auto bg-white rounded-[2rem] shadow-2xl border-4 border-slate-800 overflow-hidden relative">
+        <!-- Simulated Mobile Status Bar -->
+        <div class="bg-spup-dark text-white px-6 py-2.5 flex items-center justify-between text-xs font-medium">
+          <span id="mobile-clock">9:41 AM</span>
+          <div class="w-20 h-4 bg-black rounded-full"></div>
+          <div class="flex items-center gap-1.5">
+            <i class="fa-solid fa-wifi"></i>
+            <i class="fa-solid fa-battery-full"></i>
+          </div>
+        </div>
+
+        <!-- Mobile App Sub-Header -->
+        <div class="bg-spup-green text-white px-6 py-4 flex items-center justify-between border-b-2 border-spup-gold">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-spup-gold font-bold">SPUP Cashier Portal</p>
+            <h2 class="text-lg font-extrabold">Paulinian E-Queue</h2>
+          </div>
+          <div class="text-right">
+            <span id="student-step-badge" class="inline-block px-2.5 py-1 rounded-full bg-white/15 text-xs font-bold text-white">
+              Queue Entrance
+            </span>
+          </div>
+        </div>
+
+        <!-- STEP 0: QR CODE LANDING / SCANNER ENTRANCE -->
+        <div id="student-step-0" class="p-6 text-center space-y-6">
+          <div class="space-y-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-spup-mint text-spup-green text-xs font-bold">
+              <i class="fa-solid fa-signs-post"></i> Queue Entrance Point A
+            </span>
+            <h3 class="text-xl font-extrabold text-slate-900">Join the Payment Queue</h3>
+            <p class="text-sm text-slate-500">
+              Enter your student ID and choose your department to get a queue number.
+            </p>
+          </div>
+
+          <!-- Signage Clarity Box -->
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-left flex items-start gap-3">
+            <i class="fa-solid fa-circle-info text-spup-goldDark mt-0.5"></i>
+            <div class="text-xs text-amber-900">
+              <p class="font-bold">Queue Policy Reminder:</p>
+              <p>Please stay within the waiting hall. Cashiers may skip numbers when a student is absent.</p>
+            </div>
+          </div>
+
+          <button onclick="goToStudentStep(1)"
+            class="w-full py-4 px-6 bg-spup-green hover:bg-spup-dark text-white font-extrabold rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-3 text-base active:scale-[0.99]">
+            <i class="fa-solid fa-camera text-spup-gold text-lg"></i>
+            <span>Join Queue</span>
+          </button>
+        </div>
+
+        <!-- STEP 1: STUDENT ID NUMBER INPUT -->
+        <div id="student-step-1" class="hidden p-6 space-y-6">
+          <div class="space-y-1.5">
+            <button onclick="goToStudentStep(0)" class="text-xs font-bold text-slate-400 hover:text-spup-green flex items-center gap-1 mb-2">
+              <i class="fa-solid fa-arrow-left"></i> Back to Queue Entrance
+            </button>
+            <h3 class="text-xl font-extrabold text-slate-900">Enter Student ID Number</h3>
+            <p class="text-sm text-slate-500">Verify your Paulinian student identification to proceed to department selection.</p>
+          </div>
+
+          <form onsubmit="handleStudentIdSubmit(event)" class="space-y-4">
+            <div>
+              <label for="student-id-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                SPUP Student ID Number
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400">
+                  <i class="fa-solid fa-id-card"></i>
+                </span>
+                <input type="text" id="student-id-input" required placeholder="e.g., 2026-01482"
+                  class="w-full pl-11 pr-4 py-3.5 bg-slate-50 border-2 border-slate-200 rounded-xl font-mono text-base font-bold text-slate-900 focus:outline-none focus:border-spup-green focus:bg-white transition-colors" />
+              </div>
+              <p id="student-id-error" class="hidden text-xs text-red-600 font-semibold mt-1.5">
+                Please enter a valid Student ID (at least 4 characters).
+              </p>
+            </div>
+
+            <!-- Quick Fill Demo IDs for easy testing -->
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Quick-Fill Demo Student IDs:</p>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="fillDemoId('2026-01924')" class="px-2.5 py-1 bg-white border border-slate-300 hover:border-spup-green rounded-lg text-xs font-mono font-semibold text-slate-700">2026-01924</button>
+                <button type="button" onclick="fillDemoId('2025-04811')" class="px-2.5 py-1 bg-white border border-slate-300 hover:border-spup-green rounded-lg text-xs font-mono font-semibold text-slate-700">2025-04811</button>
+                <button type="button" onclick="fillDemoId('2024-08390')" class="px-2.5 py-1 bg-white border border-slate-300 hover:border-spup-green rounded-lg text-xs font-mono font-semibold text-slate-700">2024-08390</button>
+              </div>
+            </div>
+
+            <button type="submit"
+              class="w-full py-4 px-6 bg-spup-green hover:bg-spup-dark text-white font-extrabold rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 text-base">
+              <span>Continue to Department</span>
+              <i class="fa-solid fa-arrow-right text-spup-gold"></i>
+            </button>
+          </form>
+        </div>
+
+        <!-- STEP 2: DEPARTMENT SELECTION -->
+        <div id="student-step-2" class="hidden p-6 space-y-5">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <button onclick="goToStudentStep(1)" class="text-xs font-bold text-slate-400 hover:text-spup-green flex items-center gap-1">
+                <i class="fa-solid fa-arrow-left"></i> Edit ID
+              </button>
+              <span class="text-xs font-mono font-bold bg-spup-mint text-spup-green px-2.5 py-0.5 rounded-md">
+                ID: <span id="display-entered-id">---</span>
+              </span>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900">Select Your Department</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Each academic unit is routed directly to its dedicated cashier window.</p>
+          </div>
+
+          <!-- Department Cards Container -->
+          <div id="department-cards-list" class="space-y-2.5">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+        <!-- STEP 3: DIGITAL QUEUE TICKET -->
+        <div id="student-step-3" class="hidden p-6 space-y-5 bg-slate-50">
+          <!-- Ticket Card -->
+          <div id="active-ticket-card" class="bg-white rounded-2xl border-2 border-spup-green shadow-xl overflow-hidden">
+            <!-- Ticket Top Banner -->
+            <div class="bg-spup-green text-white px-5 py-3 flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-spup-gold">Official E-Queue Ticket</span>
+              <span id="ticket-status-pill" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-400 text-spup-dark">
+                WAITING
+              </span>
+            </div>
+
+            <!-- Main Queue Number & Window -->
+            <div class="p-6 text-center border-b border-dashed border-slate-300 relative">
+              <!-- Ticket Notch Cutouts -->
+              <div class="w-5 h-5 bg-slate-50 rounded-full border-r border-slate-200 absolute -left-2.5 -bottom-2.5"></div>
+              <div class="w-5 h-5 bg-slate-50 rounded-full border-l border-slate-200 absolute -right-2.5 -bottom-2.5"></div>
+
+              <p class="text-xs font-bold uppercase tracking-widest text-slate-400">Your Queue Number</p>
+              <div id="ticket-queue-number" class="text-5xl font-black font-mono text-spup-dark tracking-tight my-2">
+                SITE-001
+              </div>
+              
+              <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-spup-goldLight border border-spup-gold text-spup-dark font-extrabold text-sm mt-1">
+                <i class="fa-solid fa-window-maximize text-spup-green"></i>
+                <span id="ticket-window-label">PROCEED TO WINDOW 5</span>
+              </div>
+            </div>
+
+            <!-- Ticket Metadata Details -->
+            <div class="p-5 bg-slate-50/70 space-y-2.5 text-xs">
+              <div class="flex justify-between">
+                <span class="text-slate-500 font-medium">Student ID:</span>
+                <span id="ticket-student-id" class="font-mono font-bold text-slate-800">2026-01924</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500 font-medium">Department:</span>
+                <span id="ticket-dept-name" class="font-bold text-slate-800 text-right max-w-[200px]">SITE</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500 font-medium">Ahead of You:</span>
+                <span id="ticket-ahead-count" class="font-bold text-spup-green">2 students</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500 font-medium">Est. Wait Time:</span>
+                <span id="ticket-est-wait" class="font-bold text-slate-800">~6 mins</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500 font-medium">Issued At:</span>
+                <span id="ticket-issued-time" class="font-mono text-slate-600">09:41 AM</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Dynamic Alert Box inside Ticket View -->
+          <div id="ticket-live-banner" class="p-3.5 rounded-xl bg-spup-mint border border-spup-green/30 text-spup-dark text-xs flex items-center gap-3">
+            <i class="fa-solid fa-bell text-spup-green text-base"></i>
+            <p id="ticket-live-message">Please watch the Waiting Area TV monitor. Your number will flash when Window <span class="font-bold">5</span> is ready.</p>
+          </div>
+
+          <!-- Student Actions -->
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <button id="btn-cancel-my-ticket" onclick="cancelActiveStudentTicket()"
+              class="py-3 px-4 bg-white border-2 border-red-200 hover:bg-red-50 text-red-600 font-bold rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-xmark"></i>
+              <span>Leave / Cancel Queue</span>
+            </button>
+            <button onclick="resetStudentFlow()"
+              class="py-3 px-4 bg-spup-green hover:bg-spup-dark text-white font-bold rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-plus"></i>
+              <span>New Student Ticket</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- University Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-auto py-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p><strong>St. Paul University Philippines</strong> — Tuguegarao City, Cagayan • Business Affairs & Cashier Queue System</p>
+      <p class="font-medium text-spup-green">Caritas • Veritas • Scientia</p>
+    </div>
+  </footer>
+
+  <script src="/js/queue.js"></script>
+  <script src="/js/student.js"></script>
+</body>
+</html>
